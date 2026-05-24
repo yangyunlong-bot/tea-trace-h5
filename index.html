@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>茶渣绿色循环 · 全链路溯源</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', 'PingFang SC', sans-serif;
+    background: #F5F6F8;
+    -webkit-font-smoothing: antialiased;
+    display: flex; justify-content: center;
+    min-height: 100vh;
+    padding-bottom: 120px;
+  }
+  .app { width: 100%; max-width: 480px; }
+
+  /* ── Status Bar ── */
+  .status-bar {
+    position: sticky; top: 0; z-index: 100;
+    background: linear-gradient(135deg, #1B5E20, #2E7D32);
+    color: #fff; padding: 12px 16px;
+    border-radius: 0 0 16px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 12px rgba(27,94,32,0.30);
+    margin-bottom: 18px; flex-wrap: wrap; gap: 6px;
+  }
+  .status-bar .sys { font-size: 13px; font-weight: 700; letter-spacing: .3px; }
+  .status-bar .badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.18); backdrop-filter: blur(6px);
+    padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 500;
+  }
+  .dot {
+    width: 9px; height: 9px; background: #69F0AE; border-radius: 50%;
+    box-shadow: 0 0 8px #69F0AE;
+    animation: breathe 1.8s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(1.55); }
+  }
+
+  /* ── Hero ── */
+  .hero { text-align: center; padding: 6px 0 10px; }
+  .hero h1 { font-size: 22px; font-weight: 700; color: #1B5E20; margin-bottom: 4px; letter-spacing: .5px; }
+  .hero .sub { font-size: 12px; color: #999; }
+
+  /* ── Cards ── */
+  .card {
+    background: #fff; border-radius: 16px; padding: 18px 16px;
+    margin: 0 12px 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.04),0 4px 12px rgba(0,0,0,0.03);
+    border: 1px solid #EEF0F2; position: relative; overflow: hidden;
+  }
+  .card .icon { font-size: 26px; display: block; margin-bottom: 6px; }
+  .card .title { font-size: 15px; font-weight: 700; color: #1B5E20; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .card .tag { font-size: 10px; background: #E8F5E9; color: #2E7D32; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+
+  .src-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 14px; color: #333; }
+  .src-row .ring { width: 8px; height: 8px; background: #43A047; border-radius: 50%; flex-shrink: 0; }
+  .batch { display: inline-block; background: #F5F5F5; color: #666; font-size: 11px; padding: 3px 10px; border-radius: 6px; font-family: 'SF Mono',Consolas,monospace; letter-spacing: .5px; }
+
+  /* ── ERP Table ── */
+  .erp { display: grid; gap: 8px; }
+  .erp-row { display: flex; }
+  .erp-row .lbl { background: #F7F8FA; color: #666; font-size: 13px; font-weight: 500; padding: 10px 12px; border-radius: 10px 0 0 10px; width: 38%; white-space: nowrap; }
+  .erp-row .val { background: #E8F5E9; color: #1B5E20; font-size: 13px; font-weight: 700; padding: 10px 16px; border-radius: 0 10px 10px 0; text-align: right; flex: 1; }
+
+  /* ── Stamp ── */
+  .stamp-wrap { display: flex; justify-content: flex-end; flex-shrink: 0; }
+  .stamp {
+    width: 88px; height: 88px;
+    border: 4px solid rgba(46,125,50,0.55); border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transform: rotate(-15deg); color: rgba(46,125,50,0.70);
+    font-weight: 700; font-size: 11px; text-align: center; line-height: 1.4;
+    background: rgba(200,230,201,0.18); position: relative;
+  }
+  .stamp::before {
+    content: ''; position: absolute; inset: 6px;
+    border: 1.5px solid rgba(46,125,50,0.30); border-radius: 50%;
+  }
+  .stamp .star { font-size: 15px; color: rgba(46,125,50,0.60); margin-bottom: -1px; }
+  .stamp .txt { font-size: 10px; letter-spacing: .8px; }
+
+  /* ── QC row ── */
+  .qc-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .qc-items { font-size: 13px; color: #444; line-height: 2; }
+
+  /* ── Chat ── */
+  .chat-hdr {
+    font-size: 14px; font-weight: 700; color: #1B5E20;
+    padding: 20px 12px 8px; display: flex; align-items: center; gap: 8px;
+  }
+  .chat-hdr::before { content: ''; display: inline-block; width: 6px; height: 18px; background: #43A047; border-radius: 3px; }
+  .chat-box { margin: 0 12px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { border-radius: 16px; padding: 12px 14px; font-size: 14px; line-height: 1.65; color: #333; }
+  .msg.assistant { background: #fff; border: 1px solid #EEF0F2; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .msg.user { background: #E8F5E9; border: 1px solid #C8E6C9; align-self: flex-end; max-width: 85%; }
+
+  /* ── Input Bar ── */
+  .input-bar {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px; background: #F7F8FA;
+    padding: 8px 12px 16px; z-index: 200;
+    box-shadow: 0 -1px 6px rgba(0,0,0,0.04); border-top: 1px solid #E8ECEE;
+    border-radius: 16px 16px 0 0; display: flex; gap: 8px; align-items: center;
+  }
+  .input-bar input {
+    flex: 1; border: 1.5px solid #DDE1E4; border-radius: 24px;
+    padding: 10px 16px; font-size: 14px; color: #333;
+    background: #fff; outline: none; caret-color: #2E7D32;
+  }
+  .input-bar input::placeholder { color: #B0B8BE; }
+  .input-bar input:focus { border-color: #81C784; box-shadow: 0 0 0 3px rgba(129,199,132,0.15); }
+  .input-bar button {
+    width: 42px; height: 42px; border-radius: 50%; border: none;
+    background: #2E7D32; color: #fff; font-size: 18px; cursor: pointer;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .input-bar button:active { background: #1B5E20; }
+
+  @media (min-width: 520px) {
+    .app { padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="sys">📱 茶渣绿色循环与全链路溯源平台 v1.0</span>
+    <span class="badge"><span class="dot"></span> 区块链数据已联网</span>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>🌿 茶渣绿色循环 · 全链路溯源</h1>
+    <p class="sub">Tea Residue Upcycling — Digital Traceability Platform</p>
+  </div>
+
+  <!-- Card 1: Material Trace -->
+  <div class="card">
+    <span class="icon">🌿</span>
+    <div class="title">原料溯源 <span class="tag">Material Traceability</span></div>
+    <div class="src-row"><span class="ring"></span>原料产地：<b>绿色茶渣回收合作基地（杭州）</b></div>
+    <div class="src-row"><span class="ring"></span>回收渠道：龙井茶园 · 有机认证残渣集中回收站</div>
+    <div class="src-row"><span class="ring"></span>原料等级：一级茶渣（芽叶完整度 ≥ 80%）</div>
+    <span class="batch">&#x1f194; ID: #TEA-20260524</span>
+  </div>
+
+  <!-- Card 2: ERP -->
+  <div class="card">
+    <span class="icon">🧪</span>
+    <div class="title">生产制造 (ERP) <span class="tag">Real-time</span></div>
+    <div class="erp">
+      <div class="erp-row"><span class="lbl">🌡️ 萃取温度</span><span class="val">65 °C</span></div>
+      <div class="erp-row"><span class="lbl">⏱️ 超声波时间</span><span class="val">45 min</span></div>
+      <div class="erp-row"><span class="lbl">💧 精油出油率</span><span class="val">3.5%</span></div>
+      <div class="erp-row"><span class="lbl">🧼 皂化反应时间</span><span class="val">72 h</span></div>
+    </div>
+  </div>
+
+  <!-- Card 3: Quality -->
+  <div class="card">
+    <span class="icon">📊</span>
+    <div class="title">质量检测 <span class="tag">QC Report</span></div>
+    <div class="qc-row">
+      <div class="qc-items">
+        ✅ 菌落总数：<b style="color:#2E7D32;">符合限值</b><br>
+        ✅ 重金属 (Pb/Hg/As)：<b style="color:#2E7D32;">合格</b><br>
+        ✅ 皮肤刺激指数 PII：<b style="color:#2E7D32;">0（无刺激）</b><br>
+        ✅ 稳定性加速老化：<b style="color:#2E7D32;">90 天无异常</b>
+      </div>
+      <div class="stamp-wrap">
+        <div class="stamp">
+          <span class="star">★</span>
+          <span class="txt">质检中心</span>
+          <span class="txt">检验合格</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Header -->
+  <div class="chat-hdr">AI 智能茶循环助手</div>
+
+  <!-- Chat Messages -->
+  <div class="chat-box" id="chatBox">
+    <div class="msg assistant">
+      您好！我是<b>茶循环 AI 智能助手</b> 🌿<br><br>
+      我可以为您解答关于茶渣回收再利用、数字化溯源、茶渣手工皂功效等方面的专业问题。请问有什么可以帮助您的？
+    </div>
+  </div>
+
+  <!-- Input Bar -->
+  <div class="input-bar">
+    <input type="text" id="chatInput" placeholder="请输入您的问题，例如：茶渣肥皂有什么功效？" autocomplete="off">
+    <button id="sendBtn">➤</button>
+  </div>
+
+</div>
+
+<script>
+  // ── Knowledge Base ──
+  const KB = {
+    '茶渣': '茶渣是茶叶冲泡后的残余物，富含茶多酚、咖啡碱、氨基酸以及纤维素。本项目通过低温超声波物理萃取技术，从废弃茶渣中提取天然活性成分（如茶皂素、茶多酚），用于制作具有抗氧化、抑菌功效的天然手工皂，实现"变废为宝"的绿色循环经济模式。',
+    '萃取': '<b>低温超声波物理萃取</b>工艺：在 60-70°C 的温和温度下，利用超声波的空化效应破坏茶渣细胞壁结构，使茶多酚、茶皂素等活性物质高效溶出。相比传统化学溶剂法，该工艺不引入任何有机溶剂残留，提取率提升约 30%，且全程能耗仅为传统方法的 60%。',
+    '肥皂': '茶渣精油手工皂的核心功效：<br>• <b>抗氧化</b> — 茶多酚有效清除自由基，延缓皮肤衰老<br>• <b>天然抑菌</b> — 茶皂素对常见致病菌抑制率达 90% 以上<br>• <b>温和清洁</b> — pH 5.5-6.5，接近人体皮肤<br>• <b>保湿滋润</b> — 复配天然甘油，洗后不紧绷<br>• <b>环保降解</b> — 100% 植物基原料，28 天生物降解率 > 95%',
+    '溯源': '全链路数字化溯源通过以下方式确保数据可信：<br>• <b>区块链存证</b> — 每批次生产数据哈希值上链，不可篡改<br>• <b>IoT 传感器</b> — 实时采集萃取温度、超声功率等参数<br>• <b>ERP 自动绑定</b> — 从原料入库到成品出库，批次号全流程贯通<br>• <b>一物一码</b> — 扫码即可查看完整生产履历',
+    '环保': '环保价值体现在三个维度：<br>1. <b>资源循环</b> — 年回收处理茶渣 50+ 吨，减少填埋碳排放约 120 吨 CO₂ 当量<br>2. <b>清洁生产</b> — 物理萃取零化学溶剂，废水达标排放<br>3. <b>绿色包装</b> — 可降解大豆油墨印刷 + FSC 认证再生纸包装',
+    '质量': '按照《化妆品安全技术规范》(2015 年版) 执行：<br>• 微生物指标 — 菌落总数、霉菌酵母菌等均符合限值<br>• 重金属 — 铅 < 10 mg/kg，汞 < 1 mg/kg，砷 < 2 mg/kg<br>• 稳定性 — 45°C 加速老化 90 天无异常<br>• 皮肤刺激性 — 家兔皮肤刺激指数 PII = 0（无刺激性）',
+  };
+
+  function aiRespond(text) {
+    const t = text.trim();
+    if (!t) return '请输入您关心的问题 🌿';
+    for (const [kw, ans] of Object.entries(KB)) {
+      if (t.includes(kw)) return ans;
+    }
+    const greetings = ['你好','您好','嗨','hello','hi','在吗'];
+    if (greetings.some(g => t.toLowerCase().includes(g))) {
+      return '您好！👋 我是<b>茶循环 AI 智能助手</b>！<br><br>您可以问我：<br>• 茶渣怎么回收和利用？<br>• 萃取工艺有哪些技术优势？<br>• 茶渣手工皂有什么功效？<br>• 溯源系统如何保证数据可信？<br>• 项目的环保价值有多大？<br>• 质量检测的标准是什么？<br><br>请随时提问！';
+    }
+    const short = t.length > 30 ? t.slice(0,30)+'...' : t;
+    return `感谢您的提问！💡<br><br>关于「<b>${short}</b>」，您可以问我：<br>• 茶渣回收与资源化利用<br>• 低温超声波萃取工艺参数<br>• 茶渣手工皂的功效与安全性<br>• 区块链溯源技术方案<br>• 项目环保与减碳数据<br>• 质量检测标准与合规性<br><br>欢迎就以上方向进一步提问！🌿`;
+  }
+
+  // ── Render ──
+  const chatBox = document.getElementById('chatBox');
+  const input = document.getElementById('chatInput');
+  const sendBtn = document.getElementById('sendBtn');
+
+  function addMsg(role, html) {
+    const div = document.createElement('div');
+    div.className = 'msg ' + role;
+    div.innerHTML = html;
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+    setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 100);
+  }
+
+  async function send() {
+    const text = input.value;
+    if (!text.trim()) return;
+    input.value = '';
+    input.disabled = true;
+    sendBtn.disabled = true;
+
+    addMsg('user', text.replace(/</g,'&lt;').replace(/>/g,'&gt;'));
+
+    // Simulate AI "thinking"
+    await new Promise(r => setTimeout(r, 400 + Math.random() * 600));
+
+    const full = aiRespond(text);
+    const msg = document.createElement('div');
+    msg.className = 'msg assistant';
+    chatBox.appendChild(msg);
+
+    // Stream effect
+    let shown = '';
+    for (let i = 0; i < full.length; i++) {
+      shown += full[i];
+      msg.innerHTML = shown + ' ▌';
+      chatBox.scrollTop = chatBox.scrollHeight;
+      await new Promise(r => setTimeout(r, 10 + Math.random() * 12));
+    }
+    msg.innerHTML = shown;
+
+    input.disabled = false;
+    sendBtn.disabled = false;
+    input.focus();
+    setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 100);
+  }
+
+  sendBtn.addEventListener('click', send);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+</script>
+</body>
+</html>
